@@ -5,26 +5,59 @@ import { describeInCloud, describeOnDevice } from './describe/describe';
 import { AUDIENCES, DeviceUnavailableError, type Audience, type Finding, type ScanOutcome } from './types';
 import { announce } from './ui/announcer';
 import { renderMeasured } from './ui/measured';
-import { createNature, type Nature, type SceneryKind } from './ui/nature';
-import { createScene } from './ui/scene3d';
+import type { Nature, SceneryKind } from './ui/nature';
+import type { Scene3D } from './ui/scene3d';
 import { actionButton, buildGrid, el, litCells, renderReport } from './ui/render';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const natureHost = document.getElementById('nature');
 let nature: Nature | null = null;
-function setScenery(kind: SceneryKind): void {
-  nature?.dispose();
-  nature = natureHost ? createNature(natureHost, kind) : null;
-  document.body.classList.toggle('has-nature', nature !== null);
+let sceneryToken = 0;
+function markScenery(kind: SceneryKind): void {
   document.querySelectorAll<HTMLButtonElement>('.scene-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === kind)));
 }
+/** The 3D code is loaded after the page is usable, so the app never waits for it. */
+async function setScenery(kind: SceneryKind): Promise<void> {
+  const token = ++sceneryToken;
+  markScenery(kind);
+  nature?.dispose();
+  nature = null;
+  if (!natureHost) return;
+  try {
+    const { createNature } = await import('./ui/nature');
+    if (token !== sceneryToken) return;
+    nature = createNature(natureHost, kind);
+  } catch {
+    nature = null;
+  }
+  document.body.classList.toggle('has-nature', nature !== null);
+}
 const wanted = new URLSearchParams(location.search).get('scene');
-setScenery(wanted === 'valley' ? 'valley' : 'sea');
-document.querySelectorAll<HTMLButtonElement>('.scene-switch button').forEach((b) => b.addEventListener('click', () => setScenery(b.dataset.scene === 'valley' ? 'valley' : 'sea')));
+document.querySelectorAll<HTMLButtonElement>('.scene-switch button').forEach((b) => b.addEventListener('click', () => void setScenery(b.dataset.scene === 'valley' ? 'valley' : 'sea')));
 const stage = $('stage');
 const glHost = $('gl');
-const scene = createScene(glHost);
-if (scene) stage.classList.add('has-gl');
+
+/** Forwards to the 3D hero once it has loaded, and replays the latest state so nothing is lost. */
+let scene: Scene3D | null = null;
+let lastState: 'idle' | 'ready' | 'scanning' | 'result' = 'idle';
+let lastPhoto: string | null = null;
+let lastHits: Finding[] = [];
+const sceneProxy = {
+  setState(s: 'idle' | 'ready' | 'scanning' | 'result') { lastState = s; scene?.setState(s); },
+  setPhoto(u: string | null) { lastPhoto = u; scene?.setPhoto(u); },
+  setHits(h: Finding[]) { lastHits = h; scene?.setHits(h); },
+};
+void import('./ui/scene3d')
+  .then(({ createScene }) => {
+    scene = createScene(glHost);
+    if (!scene) return;
+    stage.classList.add('has-gl');
+    scene.setPhoto(lastPhoto);
+    scene.setHits(lastHits);
+    scene.setState(lastState);
+  })
+  .catch(() => undefined);
+void setScenery(wanted === 'valley' ? 'valley' : 'sea');
 const preview = $<HTMLImageElement>('preview');
 const empty = $('empty');
 const grid = $('grid');
@@ -42,6 +75,8 @@ const consent = $<HTMLDialogElement>('consent');
 
 let current: File | null = null;
 let busy = false;
+/** Bumped whenever the photo changes, so a result for an old photo can never show for a new one. */
+let epoch = 0;
 
 buildGrid(grid);
 
@@ -52,7 +87,7 @@ function currentAudience(): Audience {
 
 function setState(state: 'idle' | 'ready' | 'scanning' | 'result'): void {
   stage.dataset.state = state;
-  scene?.setState(state);
+  sceneProxy.setState(state);
 }
 function setEngine(source: 'none' | ScanOutcome['source'], text: string): void {
   engine.dataset.source = source;
@@ -60,7 +95,7 @@ function setEngine(source: 'none' | ScanOutcome['source'], text: string): void {
 }
 function markHits(findings: Finding[]): void {
   litCells(grid, findings);
-  scene?.setHits(findings);
+  sceneProxy.setHits(findings);
 }
 function clearOutcome(): void {
   actions.hidden = true;
@@ -74,13 +109,19 @@ function focusResult(): void {
 }
 
 function loadFile(file: File): void {
+  if (!file.type.startsWith('image/')) {
+    announce('That file is not an image. Choose a photo.');
+    return;
+  }
+  epoch++;
+  busy = false;
   if (preview.src.startsWith('blob:')) URL.revokeObjectURL(preview.src);
   current = file;
   preview.src = URL.createObjectURL(file);
   preview.alt = 'The photo you chose. SafeSnap has not checked it yet.';
   preview.hidden = false;
   empty.hidden = true;
-  scene?.setPhoto(preview.src);
+  sceneProxy.setPhoto(preview.src);
   clearOutcome();
   setState('ready');
   scanBtn.hidden = false;
@@ -93,12 +134,14 @@ function loadFile(file: File): void {
 }
 
 function resetToChoose(): void {
+  epoch++;
+  busy = false;
   if (preview.src.startsWith('blob:')) URL.revokeObjectURL(preview.src);
   current = null;
   preview.removeAttribute('src');
   preview.hidden = true;
   empty.hidden = false;
-  scene?.setPhoto(null);
+  sceneProxy.setPhoto(null);
   clearOutcome();
   scanBtn.hidden = true;
   setState('idle');
@@ -121,6 +164,7 @@ function askConsent(text: string): Promise<boolean> {
 async function scan(): Promise<void> {
   if (!current || busy) return;
   busy = true;
+  const run = epoch;
   scanBtn.disabled = true;
   clearOutcome();
   setState('scanning');
@@ -135,13 +179,17 @@ async function scan(): Promise<void> {
       bar.style.width = `${Math.round(f * 100)}%`;
       if (f > 0 && f < 1) announce(`Downloading the on-device model, ${Math.round(f * 100)} percent.`);
     });
+    if (run !== epoch) return;
     showResult(outcome);
   } catch (error) {
+    if (run !== epoch) return;
     if (error instanceof DeviceUnavailableError) showDeviceUnavailable(error);
     else showError(error);
   } finally {
-    busy = false;
-    scanBtn.disabled = false;
+    if (run === epoch) {
+      busy = false;
+      scanBtn.disabled = false;
+    }
   }
 }
 
@@ -200,12 +248,16 @@ function showError(error: unknown): void {
 
 async function cloudScan(): Promise<void> {
   if (!current || busy) return;
+  const consented = current;
   const ok = await askConsent('This sends the photo to the cloud so a larger model can check it. It leaves your device.');
+  if (current !== consented) return;
   if (!ok) {
     announce('Cancelled. The photo stayed on this device.');
     return;
   }
+  if (!current) return;
   busy = true;
+  const run = epoch;
   setState('scanning');
   actions.hidden = true;
   setEngine('IN_CLOUD', 'Checking in the cloud…');
@@ -213,11 +265,14 @@ async function cloudScan(): Promise<void> {
   body.replaceChildren(el('p', { className: 'muted' }, [el('span', { className: 'spinner' }), document.createTextNode('Sending this photo, once.')]));
   announce('Checking this photo in the cloud, with your permission.');
   try {
-    showResult(await runCloudScan(current));
+    const outcome = await runCloudScan(current);
+    if (run !== epoch) return;
+    showResult(outcome);
   } catch (error) {
+    if (run !== epoch) return;
     showError(error);
   } finally {
-    busy = false;
+    if (run === epoch) busy = false;
   }
 }
 
@@ -230,43 +285,52 @@ function showDescription(heading: string, text: string, sourceNote: string): voi
 async function keepPrivate(): Promise<void> {
   if (!current || busy) return;
   busy = true;
+  const run = epoch;
   description.hidden = false;
   description.replaceChildren(el('p', { className: 'muted' }, [el('span', { className: 'spinner' }), document.createTextNode('Describing on this device…')]));
   announce('Describing the photo on this device.');
   try {
     const d = await describeOnDevice(current);
+    if (run !== epoch) return;
     showDescription('Short description, made on this device', d.text, `Took ${(d.elapsedMs / 1000).toFixed(1)} seconds. The photo did not leave your computer.`);
   } catch (error) {
+    if (run !== epoch) return;
     description.hidden = false;
     const text = error instanceof DeviceUnavailableError ? 'The on-device model isn’t available, so no description was made. Nothing was sent anywhere.' : 'The description didn’t finish. Nothing was sent anywhere.';
     description.replaceChildren(el('p', { text }));
     announce(text);
   } finally {
-    busy = false;
+    if (run === epoch) busy = false;
   }
 }
 
 async function sendToCloud(): Promise<void> {
   if (!current || busy) return;
+  const consented = current;
   const ok = await askConsent('This sends the photo to the cloud to write a more detailed description. It leaves your device.');
+  if (current !== consented) return;
   if (!ok) {
     announce('Cancelled. The photo stayed on this device.');
     return;
   }
+  if (!current) return;
   busy = true;
+  const run = epoch;
   description.hidden = false;
   description.replaceChildren(el('p', { className: 'muted' }, [el('span', { className: 'spinner' }), document.createTextNode('Describing in the cloud…')]));
   announce('Describing the photo in the cloud, with your permission.');
   try {
     const d = await describeInCloud(current);
+    if (run !== epoch) return;
     showDescription('Detailed description, made in the cloud', d.text, `Took ${(d.elapsedMs / 1000).toFixed(1)} seconds. Sent once, with your OK.`);
   } catch (error) {
+    if (run !== epoch) return;
     const text = 'The cloud description didn’t finish. Check your connection and try again.';
     description.replaceChildren(el('p', { text }));
     announce(text);
     if (error instanceof Error) console.warn(error.message);
   } finally {
-    busy = false;
+    if (run === epoch) busy = false;
   }
 }
 

@@ -1,4 +1,4 @@
-import type { ScanOutcome, ScanResult } from '../types';
+import { DeviceUnavailableError, type ScanOutcome, type ScanResult } from '../types';
 
 /**
  * Development-only stand-in with the same output shape as the real scanner, so the UI and flow
@@ -28,9 +28,12 @@ export function mockResultFor(fileName: string): ScanResult {
   };
 }
 
-export async function mockScan(file: File): Promise<ScanOutcome> {
+export async function mockScan(file: File, where: 'device' | 'cloud' = 'device'): Promise<ScanOutcome> {
   const started = performance.now();
   await new Promise((resolve) => setTimeout(resolve, 900));
+  if (where === 'device' && file.name.toLowerCase().includes('nonano')) {
+    throw new DeviceUnavailableError('simulated: this browser has no on-device model');
+  }
   return {
     result: mockResultFor(file.name),
     source: 'MOCK',

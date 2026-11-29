@@ -54,7 +54,7 @@ export async function scanOnDevice(file: File, onProgress?: ModelProgress): Prom
       elapsedMs: Math.round(performance.now() - started),
     };
   } catch (error) {
-    if (error instanceof Error && error.name === 'ScanParseError') throw error;
+    if (error instanceof Error && (error.name === 'ScanParseError' || error.name === 'ImageError')) throw error;
     throw new DeviceUnavailableError(error instanceof Error ? error.message : 'unknown error', error);
   }
 }

@@ -1,7 +1,25 @@
 /** Chrome's on-device model accepts only JPEG and PNG, so other formats are converted first. */
+import { ImageError } from './types';
+
 const MAX_EDGE = 1568;
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 export async function prepareImage(file: File): Promise<{ file: File; data: string; mimeType: string }> {
+  if (file.size > MAX_FILE_BYTES) {
+    throw new ImageError('This file is larger than 25 MB. Choose a smaller photo, or crop it first.');
+  }
+  if (!file.type.startsWith('image/')) {
+    throw new ImageError('This file is not an image. Choose a photo (JPEG, PNG, WebP, GIF or SVG).');
+  }
+  try {
+    return await prepare(file);
+  } catch (error) {
+    if (error instanceof ImageError) throw error;
+    throw new ImageError('This image could not be read. It may be damaged or in an unsupported format. Try another photo.', error);
+  }
+}
+
+async function prepare(file: File): Promise<{ file: File; data: string; mimeType: string }> {
   let blob: Blob = file;
   if (file.type !== 'image/jpeg' && file.type !== 'image/png') {
     blob = await reencode(file, 'image/png');

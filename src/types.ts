@@ -66,6 +66,14 @@ export class DeviceUnavailableError extends Error {
   }
 }
 
+/** The chosen file could not be turned into an image the models accept. Not a model problem. */
+export class ImageError extends Error {
+  constructor(message: string, cause?: unknown) {
+    super(message, { cause });
+    this.name = 'ImageError';
+  }
+}
+
 export class ScanParseError extends Error {
   constructor(message: string) {
     super(message);

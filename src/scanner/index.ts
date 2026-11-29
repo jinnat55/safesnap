@@ -18,9 +18,9 @@ export function scannerMode(): ScannerMode {
 }
 
 export function runDeviceScan(file: File, onProgress?: ModelProgress): Promise<ScanOutcome> {
-  return scannerMode() === 'mock' ? mockScan(file) : scanOnDevice(file, onProgress);
+  return scannerMode() === 'mock' ? mockScan(file, 'device') : scanOnDevice(file, onProgress);
 }
 
 export function runCloudScan(file: File): Promise<ScanOutcome> {
-  return scannerMode() === 'mock' ? mockScan(file) : scanInCloud(file);
+  return scannerMode() === 'mock' ? mockScan(file, 'cloud') : scanInCloud(file);
 }
