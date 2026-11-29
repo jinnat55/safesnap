@@ -172,11 +172,13 @@ async function scan(): Promise<void> {
   title.textContent = 'Checking your photo…';
   const bar = el('i');
   const progress = el('div', { className: 'progress' }, [bar]);
-  body.replaceChildren(el('p', { className: 'muted', text: 'The photo stays on this device while it is checked.' }), progress);
+  const status = el('p', { className: 'muted', text: 'Starting. The first time, Chrome may download the on-device model (a few GB). This can take a long time. Keep this tab open.' });
+  body.replaceChildren(el('p', { className: 'muted', text: 'The photo stays on this device while it is checked.' }), progress, status);
   announce('Checking your photo on this device. This can take a moment.');
   try {
     const outcome = await runDeviceScan(current, (f) => {
       bar.style.width = `${Math.round(f * 100)}%`;
+      status.textContent = f > 0 && f < 1 ? `Downloading the on-device model: ${Math.round(f * 100)}%. Keep this tab open.` : 'Checking the photo on this device…';
       if (f > 0 && f < 1) announce(`Downloading the on-device model, ${Math.round(f * 100)} percent.`);
     });
     if (run !== epoch) return;
