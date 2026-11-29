@@ -4,6 +4,8 @@
 
 Built for the #BuildHybridAI hackathon with **Firebase AI Logic** hybrid inference (Gemini Nano on device, Gemini in the cloud).
 
+**Live app:** https://safesnap-e5abf.web.app · **Judges' 3-minute test guide:** [`docs/JUDGES.md`](docs/JUDGES.md) · **Security and privacy:** [`SECURITY.md`](SECURITY.md)
+
 ![SafeSnap result screen (development mock, not a real scan)](docs/img/ui-result-dev-mock.png)
 
 *The screenshot uses the development mock scanner to show the layout. Real results come from Gemini Nano or the cloud model.*
