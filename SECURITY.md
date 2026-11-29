@@ -12,7 +12,7 @@ Only after you press the per-photo consent button for the cloud check. The on-de
 - Firebase AI Logic requests are protected by **App Check** (reCAPTCHA Enterprise).
 
 ## Hosting headers
-`firebase.json` sets `nosniff`, `no-referrer`, a restrictive `Permissions-Policy` and `X-Frame-Options: DENY`.
+`firebase.json` sets `nosniff`, `Referrer-Policy: strict-origin` (only the site origin is sent, which the Firebase API key referrer restriction needs), a restrictive `Permissions-Policy` and `X-Frame-Options: DENY`.
 
 ## Dependencies
 CI runs type checks, 19 unit tests and a production build on every push. `npm audit` reports advisories in `@grpc/grpc-js`, reached only through the Firestore package that the `firebase` bundle pulls in. SafeSnap does not import Firestore, so that code is not in the shipped app.
