@@ -12,6 +12,26 @@ async function load(): Promise<ManifestImage[]> {
   return ((await res.json()) as { images: ManifestImage[] }).images;
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+let lastCloudCall = 0;
+
+/** The free tier allows 15 requests a minute, so cloud runs are spaced 5 s apart and a 429 is retried after a wait. */
+async function scanCloudPaced(file: File, note: (m: string) => void) {
+  for (let attempt = 0; ; attempt++) {
+    const wait = lastCloudCall + 5000 - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastCloudCall = Date.now();
+    try {
+      return await runCloudScan(file);
+    } catch (error) {
+      const text = error instanceof Error ? error.message : '';
+      if (!/429|quota/i.test(text) || attempt >= 3) throw error;
+      note('rate limit reached, waiting 30 s before retrying');
+      await sleep(30000);
+    }
+  }
+}
+
 async function run(mode: 'device' | 'cloud'): Promise<void> {
   if (mode === 'cloud' && !window.confirm('This sends 40 synthetic images to the cloud through Firebase AI Logic. Continue?')) return;
   const images = await load();
@@ -22,7 +42,7 @@ async function run(mode: 'device' | 'cloud'): Promise<void> {
     const blob = await (await fetch(`${import.meta.env.BASE_URL}eval/${img.file}`)).blob();
     const file = new File([blob], `${img.id}.png`, { type: 'image/png' });
     try {
-      const outcome = mode === 'device' ? await runDeviceScan(file) : await runCloudScan(file);
+      const outcome = mode === 'device' ? await runDeviceScan(file) : await scanCloudPaced(file, (m) => (status.textContent = `Image ${i + 1} of ${images.length}: ${m}`));
       source = outcome.source;
       runs.push({ id: img.id, truth: img.truth, findings: outcome.result.findings, elapsedMs: outcome.elapsedMs });
     } catch (error) {
@@ -34,7 +54,8 @@ async function run(mode: 'device' | 'cloud'): Promise<void> {
     }
   }
   last = { engine: source, runAt: new Date().toISOString(), imageSet: 'synthetic-40', summary: summarize(runs), runs };
-  status.textContent = source === 'MOCK' ? 'Done. This was the development mock, so it is NOT a real measurement.' : `Done. Engine: ${source}.`;
+  const failed = runs.filter((r) => r.error).length;
+  status.textContent = failed > 0 ? `Finished with ${failed} failed runs. Do not use these numbers; run again.` : source === 'MOCK' ? 'Done. This was the development mock, so it is NOT a real measurement.' : `Done. Engine: ${source}.`;
   render(last);
   $('download').hidden = false;
 }
