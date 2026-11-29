@@ -124,3 +124,9 @@ test.describe('robustness', () => {
     await ctx.close();
   });
 });
+
+test('device-check page explains the result without the on-device API', async ({ page }) => {
+  await page.goto('/device-check.html');
+  await page.locator('#check').click();
+  await expect(page.locator('#verdict')).toContainText(/No|Yes|Almost/, { timeout: 15_000 });
+});

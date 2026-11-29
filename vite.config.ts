@@ -5,7 +5,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
-    rollupOptions: { input: { main: 'index.html', eval: 'eval.html' } },
+    rollupOptions: { input: { main: 'index.html', eval: 'eval.html', deviceCheck: 'device-check.html' } },
   },
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 });

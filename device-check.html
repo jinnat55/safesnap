@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SafeSnap device check</title>
+  <meta name="robots" content="noindex" />
+</head>
+<body class="eval">
+  <main class="eval-main">
+    <h1 class="eval-title">Can this computer check photos on the device?</h1>
+    <p class="muted">SafeSnap uses Chrome’s on-device model (Gemini Nano). Chrome only offers it on computers that are powerful enough. This page asks Chrome directly and nothing leaves this computer.</p>
+    <div class="controls"><button class="btn btn-primary" id="check" type="button">Check this computer</button></div>
+    <p id="verdict" role="status" aria-live="polite"></p>
+    <ul id="details"></ul>
+    <p class="muted">Chrome’s published needs: Windows 10/11, macOS 13+ or Linux; at least 22 GB free disk; and either a GPU with more than 4 GB video memory, or 16 GB RAM with 4 or more CPU cores. Chrome 148 or newer. Check <code>chrome://on-device-internals</code> for “Device performance class” (needs debug pages enabled at <code>chrome://chrome-urls</code>).</p>
+    <p><a href="./">Back to SafeSnap</a></p>
+  </main>
+  <script type="module" src="/src/devicecheck.ts"></script>
+</body>
+</html>
