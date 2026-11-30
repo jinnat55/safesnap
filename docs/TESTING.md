@@ -3,7 +3,7 @@
 | Layer | Tool | What it covers |
 |---|---|---|
 | Unit (22) | Vitest | Result validation, report wording, metrics, model-name guard |
-| End to end (23) | Playwright + axe-core | Real browser flows on the labelled mock scanner |
+| End to end (25) | Playwright + axe-core | Real browser flows on the labelled mock scanner |
 
 Run: `npm test` and `npm run test:e2e` (builds a preview with `VITE_DESIGN_PREVIEW=true`, so no Nano or network is needed).
 
