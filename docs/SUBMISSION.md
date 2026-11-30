@@ -62,35 +62,29 @@ Built with the help of an AI coding assistant (Claude). The author directed the 
 
 ---
 
-## Demo video script (target 2:40, with voiceover; record the voice yourself in English or add subtitles)
+## Gallery image captions
+1. Most photo tools send the whole image to the cloud before you can decide anything.
+2. SafeSnap checks on your own device first, then you decide. It never reads text and never says a photo is "safe".
+3. A real result from Gemini Nano on a laptop: category, 3x3 grid position and confidence for each possible private item. Positions are the model's estimate.
+4. Keep it private, retake or crop, or send to the cloud. The cloud is used only after you confirm, for that photo.
+5. Firebase AI Logic hybrid: ONLY_ON_DEVICE for the check, ONLY_IN_CLOUD only with consent, and no silent fallback.
+6. Measured on 40 drawn test scenes: the cloud is more precise, Gemini Nano over-flags. Nano is a private first pass, not a verdict.
 
-Rule: the voiceover must be continuous. Read it aloud once with a timer first.
+## YouTube description
+SafeSnap checks a photo for private items before you share it. It runs on your own device first with Gemini Nano in Chrome, and sends nothing to the cloud unless you say yes for that photo.
 
-**0:00 to 0:15, the problem (screen: a desk photo with a card and letter)**
-"If you cannot see a photo, you cannot know what it shows. A bank card, a letter, a screen, a face. Most tools describe the photo by sending it to the cloud first. You never get to decide."
+Built for #BuildHybridAI with Firebase AI Logic hybrid inference (ONLY_ON_DEVICE for the check, ONLY_IN_CLOUD for the detailed description, only with consent).
 
-**0:15 to 0:35, the idea (screen: SafeSnap home)**
-"SafeSnap is a checkpoint before you share. The check runs on your own device first. It tells you what kind of private things it found, and where, but never reads the text and never says a photo is safe."
+- Finds possible faces, card-like objects, documents, screens and address-like text
+- Gives a category, a 3x3 grid position, size and confidence. It never reads the text and never says a photo is "safe"
+- Shows which engine ran: on-device or cloud
+- Screen-reader first: live announcements, keyboard use, reduced motion
 
-**0:35 to 1:10, the scan (screen: choose sample photo, press Check, result with grid and engine badge)**
-"I choose a photo and press Check. SafeSnap lists each finding: the category, a spot on a three by three grid, the size, and how sure it is. The badge here shows which engine ran. A screen reader announces all of this as it happens, so no animation carries meaning alone."
+Measured on 40 drawn test scenes: cloud found 36 of 36 real items; Gemini Nano found 30 of 36 and over-flags clean photos. Nano is a private first pass, not a verdict.
 
-**1:10 to 1:45, user in control (screen: Keep it private / Send to the cloud / Retake)**
-"Now I decide. Keep it private gives a short description made on this device. Retake or crop clears the photo. Or I can send it to the cloud for a detailed description. Only then does SafeSnap ask: this photo, once. If I say cancel, nothing leaves the device."
+Live app: https://safesnap-e5abf.web.app
+Code (MIT): https://github.com/jinnat55/safesnap
+Built 26 to 29 November 2026 with an AI coding assistant (Claude).
 
-**1:45 to 2:10, hybrid honesty (screen: a computer without Nano showing the not-available message, then device-check page)**
-"Gemini Nano needs a capable computer. When it is missing, SafeSnap says so plainly. It never switches to the cloud silently. This page tells you whether your computer qualifies."
-
-**2:10 to 2:35, measured, not claimed (screen: eval page summary)**
-"We built SafeSnap with Firebase AI Logic hybrid inference. Only on device for the check, only in cloud for the detailed description. And we measured it: forty test scenes with known answers. [SAY THE REAL NUMBERS FROM results.json, INCLUDING THE FALSE ALARMS.] We show the misses and the false alarms too."
-
-**2:35 to 2:45, close (screen: logo and URL)**
-"SafeSnap. Check before you share. safesnap-e5abf.web.app."
-
-### If you record on a Nano-capable computer
-Replace the 1:45 to 2:10 part with a real on-device scan: show the badge "Checked on this device", then the airplane-mode or network-tab proof that nothing was uploaded. Then update the Honest limits line above.
-
-### Recording checklist
-- Chrome, 1080p, notifications off, clean browser profile, zoom 125% so text is readable.
-- Use only the built-in sample photos and the eval page. No real private photos.
-- Public YouTube link, tested in a private window. Voiceover audible, no silent video.
+## Demo video
+The finished video is `SafeSnap_demo.mp4` (2:04, English male voiceover, burnt-in captions). Upload it to YouTube as Public and paste the link in Devpost.
