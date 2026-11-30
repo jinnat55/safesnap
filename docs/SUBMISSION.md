@@ -28,7 +28,7 @@ Firebase AI Logic hybrid inference, with the SDK called directly in the code pat
 ### Challenges
 - Gemini Nano runs only on capable desktop hardware. Chrome decides by a device performance class, and a weaker laptop is refused. We built a `/device-check.html` page that tells a person plainly whether their computer qualifies, and the app shows a clear message instead of failing or sending the photo to the cloud.
 - Making honesty testable: a small evaluation harness (`/eval.html`) runs 40 synthetic scenes with known ground truth and reports detection, misses, false alarms and timing.
-- Robustness: stale results when a new photo is chosen mid-scan, stalled scans (Cancel button and a 2-minute no-progress timeout), corrupt files, and double clicks are all covered by tests.
+- Robustness: stale results when a new photo is chosen mid-scan, stalled scans (Cancel button and a 5-minute no-progress timeout), corrupt files, and double clicks are all covered by tests.
 
 ### Accomplishments
 - A hybrid design where the privacy decision belongs to the user at every step.

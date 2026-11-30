@@ -189,7 +189,7 @@ async function scan(): Promise<void> {
   let timer = 0;
   const arm = (): void => {
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => stop('The on-device check made no progress for 2 minutes, so it was stopped.'), 120_000);
+    timer = window.setTimeout(() => stop('The on-device check made no progress for 5 minutes, so it was stopped.'), 300_000);
   };
   const cancel = el('button', { className: 'btn', text: 'Cancel check' });
   cancel.type = 'button';
@@ -197,6 +197,12 @@ async function scan(): Promise<void> {
   body.replaceChildren(el('p', { className: 'muted', text: 'The photo stays on this device while it is checked.' }), progress, status, cancel);
   announce('Checking your photo on this device. This can take a moment. A Cancel check button is available.');
   arm();
+  const began = Date.now();
+  const ticker = window.setInterval(() => {
+    if (run !== epoch) { window.clearInterval(ticker); return; }
+    const sec = Math.round((Date.now() - began) / 1000);
+    if (sec >= 20 && !status.textContent?.startsWith('Downloading')) status.textContent = `Still checking on this device (${sec} s). Without a strong graphics card this can take a minute or more. Keep this tab open.`;
+  }, 5000);
   try {
     const outcome = await runDeviceScan(current, (f) => {
       arm();
@@ -214,6 +220,7 @@ async function scan(): Promise<void> {
     else showError(error);
   } finally {
     window.clearTimeout(timer);
+    window.clearInterval(ticker);
     if (run === epoch) {
       busy = false;
       scanBtn.disabled = false;

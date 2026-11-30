@@ -103,7 +103,7 @@ test('a scan with no progress is stopped by the timeout', async ({ page }) => {
   await page.locator('#file').setInputFiles(png('stuck.png'));
   await page.locator('#scan').click();
   await expect(page.getByRole('button', { name: 'Cancel check' })).toBeVisible();
-  await page.clock.fastForward(125_000);
+  await page.clock.fastForward(305_000);
   await expect(page.locator('#result-title')).toHaveText('Check stopped');
-  await expect(page.locator('#result-body')).toContainText('no progress for 2 minutes');
+  await expect(page.locator('#result-body')).toContainText('no progress for 5 minutes');
 });
