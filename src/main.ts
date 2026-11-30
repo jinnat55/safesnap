@@ -173,21 +173,47 @@ async function scan(): Promise<void> {
   const bar = el('i');
   const progress = el('div', { className: 'progress' }, [bar]);
   const status = el('p', { className: 'muted', text: 'Starting. The first time, Chrome may download the on-device model (a few GB). This can take a long time. Keep this tab open.' });
-  body.replaceChildren(el('p', { className: 'muted', text: 'The photo stays on this device while it is checked.' }), progress, status);
-  announce('Checking your photo on this device. This can take a moment.');
+  const stop = (message: string): void => {
+    window.clearTimeout(timer);
+    if (run !== epoch) return;
+    epoch++;
+    busy = false;
+    scanBtn.disabled = false;
+    setState('ready');
+    setEngine('none', 'Not checked');
+    title.textContent = 'Check stopped';
+    body.replaceChildren(el('p', { text: message }), el('p', { className: 'muted', text: 'Nothing was sent anywhere. You can press Check this photo to try again, or choose another photo.' }));
+    announce(`${message} Nothing was sent anywhere.`);
+    scanBtn.focus();
+  };
+  let timer = 0;
+  const arm = (): void => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => stop('The on-device check made no progress for 2 minutes, so it was stopped.'), 120_000);
+  };
+  const cancel = el('button', { className: 'btn', text: 'Cancel check' });
+  cancel.type = 'button';
+  cancel.addEventListener('click', () => stop('You cancelled the check.'));
+  body.replaceChildren(el('p', { className: 'muted', text: 'The photo stays on this device while it is checked.' }), progress, status, cancel);
+  announce('Checking your photo on this device. This can take a moment. A Cancel check button is available.');
+  arm();
   try {
     const outcome = await runDeviceScan(current, (f) => {
+      arm();
       bar.style.width = `${Math.round(f * 100)}%`;
       status.textContent = f > 0 && f < 1 ? `Downloading the on-device model: ${Math.round(f * 100)}%. Keep this tab open.` : 'Checking the photo on this device…';
       if (f > 0 && f < 1) announce(`Downloading the on-device model, ${Math.round(f * 100)} percent.`);
     });
+    window.clearTimeout(timer);
     if (run !== epoch) return;
     showResult(outcome);
   } catch (error) {
+    window.clearTimeout(timer);
     if (run !== epoch) return;
     if (error instanceof DeviceUnavailableError) showDeviceUnavailable(error);
     else showError(error);
   } finally {
+    window.clearTimeout(timer);
     if (run === epoch) {
       busy = false;
       scanBtn.disabled = false;

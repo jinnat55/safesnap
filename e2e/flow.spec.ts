@@ -80,3 +80,30 @@ test('wrong file type is ignored when dropped or pasted', async ({ page }) => {
   await page.locator('#file').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
   await expect(page.locator('#scan')).toBeHidden();
 });
+
+test('a stuck on-device scan can be cancelled and retried, and nothing is sent', async ({ page }) => {
+  const external = trackExternal(page);
+  await page.goto('/');
+  await page.locator('#file').setInputFiles(png('stuck.png'));
+  await page.locator('#scan').click();
+  await expect(page.getByRole('button', { name: 'Cancel check' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel check' }).click();
+  await expect(page.locator('#result-title')).toHaveText('Check stopped');
+  await expect(page.locator('#scan')).toBeEnabled();
+  // a new photo scans normally afterwards
+  await page.locator('#file').setInputFiles(png('clean.png'));
+  await page.locator('#scan').click();
+  await expect(page.locator('#actions')).toBeVisible({ timeout: 15_000 });
+  expect(external).toEqual([]);
+});
+
+test('a scan with no progress is stopped by the timeout', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await page.locator('#file').setInputFiles(png('stuck.png'));
+  await page.locator('#scan').click();
+  await expect(page.getByRole('button', { name: 'Cancel check' })).toBeVisible();
+  await page.clock.fastForward(125_000);
+  await expect(page.locator('#result-title')).toHaveText('Check stopped');
+  await expect(page.locator('#result-body')).toContainText('no progress for 2 minutes');
+});

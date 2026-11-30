@@ -30,7 +30,9 @@ export function mockResultFor(fileName: string): ScanResult {
 
 export async function mockScan(file: File, where: 'device' | 'cloud' = 'device'): Promise<ScanOutcome> {
   const started = performance.now();
-  await new Promise((resolve) => setTimeout(resolve, 900));
+  // 'stuck' simulates an on-device scan that never finishes, to test Cancel and the timeout.
+  const stuck = file.name.toLowerCase().includes('stuck');
+  await new Promise((resolve) => setTimeout(resolve, stuck ? 600_000 : 900));
   if (where === 'device' && file.name.toLowerCase().includes('nonano')) {
     throw new DeviceUnavailableError('simulated: this browser has no on-device model');
   }
