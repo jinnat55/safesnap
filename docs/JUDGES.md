@@ -7,8 +7,12 @@
 1. Open the link in desktop Chrome.
 2. Press **Try a sample photo**, choose who will see the photo, press **Scan**.
 3. **Without Gemini Nano** (most browsers): the app says the on-device model is not available and offers a per-photo **cloud check**. Consent once, and the cloud model answers. The result shows an engine badge ("Cloud").
-4. **With Gemini Nano** (desktop Chrome 139+, model downloaded): the scan runs on device and the badge says "On-device". Nothing is uploaded.
+4. **With Gemini Nano** (desktop Chrome with the model available; check at `/device-check.html`): the scan runs on device and the badge says "On-device". Nothing is uploaded.
 5. Optional: use **Choose photo**, paste (Ctrl+V) or drag an image in. Use only photos you are happy to test with.
+
+**Not sure whether your computer supports Gemini Nano?** Open https://safesnap-e5abf.web.app/device-check.html and press *Check this computer*. It explains the result in plain language. Chrome needs about 22 GB free disk space and either a GPU with more than 4 GB of video memory or a CPU with 16 GB RAM and 4 cores. Chrome may still refuse weaker machines.
+
+If an on-device scan stalls, **Cancel check** stops it and nothing is sent anywhere; a scan with no progress for 2 minutes stops by itself.
 
 The home page also has a **Valley / Sea** background switch. It is decorative and does not affect the app.
 

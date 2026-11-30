@@ -53,7 +53,8 @@ Screen-reader-first: a live region announces every state change, so no animation
 
 ## Limits
 
-- Desktop Chrome with Gemini Nano only. Phone support is not part of this version.
+- **On-device path:** it runs only where Chrome allows Gemini Nano (desktop; about 22 GB free disk; a GPU with more than 4 GB VRAM or 16 GB RAM and 4 CPU cores). `/device-check.html` tells you whether your computer qualifies. We tested the on-device code path for its behaviour (missing model, stalled scan, cancel) but did not complete a successful Nano run on the hardware available to us during the build, so the on-device numbers are not reported. Where Nano is unavailable the app says so and never silently uses the cloud.
+- Desktop Chrome only. Phone support is not part of this version.
 - Chrome may downscale images for the on-device model, so small items and text can be missed.
 - The on-device model's English-only support means the interface is English.
 - Not a guarantee of privacy. A small model can miss things.
