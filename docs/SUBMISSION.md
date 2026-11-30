@@ -22,7 +22,7 @@ Firebase AI Logic hybrid inference, with the SDK called directly in the code pat
 - `ONLY_ON_DEVICE` for the check (Gemini Nano in Chrome) and `ONLY_IN_CLOUD` for the consented detailed description. We chose these on purpose instead of `PREFER_ON_DEVICE`: a privacy tool must not move a photo to the cloud on its own. If Nano is unavailable the app says so and asks first.
 - One shared structured-output schema for both engines, strict validation of every model answer, and `inferenceSource` to show the real engine in the interface.
 - App Check with reCAPTCHA Enterprise, Remote Config for the cloud model name, Firebase Hosting, and an API key restricted to the app's domains.
-- Vite, TypeScript, Three.js scenery (lazy-loaded and decorative only), Vitest (19 unit tests) and Playwright with axe-core (23 end-to-end tests).
+- Vite, TypeScript, Three.js scenery (lazy-loaded and decorative only), Vitest (22 unit tests) and Playwright with axe-core (23 end-to-end tests).
 - Screen-reader-first design: every state change is announced in a live region, full keyboard use, visible focus, reduced-motion support.
 
 ### Challenges

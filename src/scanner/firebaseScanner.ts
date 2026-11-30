@@ -2,7 +2,7 @@ import { getGenerativeModel, InferenceMode } from 'firebase/ai';
 import { getAi } from '../firebase/client';
 import { imagePart, prepareImage } from '../image';
 import { cloudModel } from '../firebase/models';
-import { DeviceUnavailableError, type InferenceSource, type ScanOutcome } from '../types';
+import { DeviceUnavailableError, type ScanOutcome } from '../types';
 import { SCAN_PROMPT } from './prompt';
 import { SCAN_SCHEMA } from './schema';
 import { parseScanResult } from './validate';
@@ -48,9 +48,11 @@ export async function scanOnDevice(file: File, onProgress?: ModelProgress): Prom
       SCAN_PROMPT,
       imagePart(image),
     ]);
+    const source = toSource(response.response.inferenceSource, 'ON_DEVICE');
+    if (source !== 'ON_DEVICE') throw new DeviceUnavailableError('The on-device request reported that it ran in the cloud.');
     return {
       result: parseScanResult(response.response.text()),
-      source: toSource(response.response.inferenceSource),
+      source,
       elapsedMs: Math.round(performance.now() - started),
     };
   } catch (error) {
@@ -69,11 +71,19 @@ export async function scanInCloud(file: File): Promise<ScanOutcome> {
   ]);
   return {
     result: parseScanResult(response.response.text()),
-    source: toSource(response.response.inferenceSource),
+    source: toSource(response.response.inferenceSource, 'IN_CLOUD'),
     elapsedMs: Math.round(performance.now() - started),
   };
 }
 
-function toSource(value: unknown): InferenceSource {
-  return value === 'ON_DEVICE' ? 'ON_DEVICE' : 'IN_CLOUD';
+/**
+ * The SDK reports lowercase values ('on_device' / 'in_cloud'). An earlier version compared against
+ * uppercase and so labelled every on-device scan "cloud". A missing value falls back to the mode we asked for,
+ * which is safe because ONLY_ON_DEVICE / ONLY_IN_CLOUD never switch engines.
+ */
+export function toSource(value: unknown, requested: 'ON_DEVICE' | 'IN_CLOUD'): 'ON_DEVICE' | 'IN_CLOUD' {
+  const v = typeof value === 'string' ? value.toLowerCase() : '';
+  if (v === 'on_device') return 'ON_DEVICE';
+  if (v === 'in_cloud') return 'IN_CLOUD';
+  return requested;
 }
