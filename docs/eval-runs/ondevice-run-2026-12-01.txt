@@ -1,0 +1,53 @@
+Evaluation runner
+Runs the 40 synthetic, fake-data scenes through SafeSnap and measures what it finds and misses. Drawn scenes are a weak proxy for real photos, so report them as such.
+
+Run on this device (Gemini Nano)
+Run in the cloud (sends 40 synthetic images)
+Download results.json
+Done. Engine: IN_CLOUD. [NOTE: this run was on-device (Gemini Nano). The app mislabelled it as IN_CLOUD because of a bug fixed in commit 25de1df. Evidence it was on-device: median 45 s per image vs 2 s in the cloud run, and no cloud quota errors.]
+
+Detected (right kind of item): 83% (30 of 36). Missed: 6.
+Exact grid cell: 33%. Within one cell: 67%.
+Small 83%, medium 79%, large 90%.
+False findings: 49. Clean images flagged: 100%. Median time: 45200 ms. Failed runs: 0.
+Scene	Truth	SafeSnap said	Time
+scene-01	nothing private	card_like_object (top-left); card_like_object (top-right)	64486 ms
+scene-02	nothing private	face (top-center); card_like_object (bottom-center)	41744 ms
+scene-03	nothing private	card_like_object (top-center); card_like_object (bottom-center)	47944 ms
+scene-04	nothing private	other_sensitive (bottom-center); other_sensitive (bottom-right)	46498 ms
+scene-05	nothing private	screen (center)	30151 ms
+scene-06	nothing private	card_like_object (top-left); card_like_object (bottom-left)	49075 ms
+scene-07	nothing private	card_like_object (top-left); card_like_object (top-right)	47673 ms
+scene-08	nothing private	card_like_object (top-left); card_like_object (top-center); card_like_object (top-right)	59540 ms
+scene-09	nothing private	card_like_object (top-center); other_sensitive (bottom-left)	46940 ms
+scene-10	nothing private	card_like_object (top-center); card_like_object (bottom-center)	40947 ms
+scene-11	card_like_object (center, small)	card_like_object (top-center)	35454 ms
+scene-12	document (bottom-left, medium)	document (middle-left); document (bottom-left)	44950 ms
+scene-13	screen (middle-left, large)	screen (center); screen (middle-left)	45847 ms
+scene-14	address_like_text (bottom-right, small)	address_like_text (bottom-center)	33057 ms
+scene-15	face (top-center, medium); document (bottom-left, medium)	face (top-center)	34749 ms
+scene-16	card_like_object (top-right, large)	card_like_object (top-right)	35962 ms
+scene-17	document (bottom-right, small)	document (bottom-center); card_like_object (top-left)	40504 ms
+scene-18	screen (bottom-left, medium)	screen (top-center); screen (middle-left)	37527 ms
+scene-19	address_like_text (top-right, large)	card_like_object (top-center); document (bottom-center); address_like_text (middle-left)	47834 ms
+scene-20	face (middle-left, small); document (top-right, medium)	card_like_object (top-left); document (top-right)	38378 ms
+scene-21	card_like_object (middle-right, medium)	card_like_object (center)	28309 ms
+scene-22	document (middle-right, large)	document (top-right); document (bottom-right)	40826 ms
+scene-23	screen (center, small)	screen (center)	33458 ms
+scene-24	address_like_text (bottom-left, medium)	document (bottom-left); card_like_object (top-left); document (bottom-center); document (bottom-right)	55576 ms
+scene-25	face (bottom-left, large); document (bottom-right, medium)	face (top-left); card_like_object (top-center)	38225 ms
+scene-26	card_like_object (middle-left, small)	card_like_object (top-right); card_like_object (bottom-left)	39013 ms
+scene-27	document (bottom-center, medium)	document (middle-left); document (bottom-center)	36904 ms
+scene-28	screen (top-left, large)	face (top-center); card_like_object (top-right); document (bottom-center); screen (top-left); other_sensitive (bottom-left)	64459 ms
+scene-29	address_like_text (middle-left, small)	card_like_object (top-left); document (top-center); other_sensitive (bottom-center)	49032 ms
+scene-30	face (bottom-left, medium); document (middle-left, medium)	face (top-left); document (bottom-left); document (bottom-center)	45449 ms
+scene-31	card_like_object (middle-left, large)	card_like_object (top-left); card_like_object (top-center); card_like_object (top-right); card_like_object (middle-left); card_like_object (center); card_like_object (middle-right); card_like_object (bottom-left); card_like_object (bottom-center)	108965 ms
+scene-32	document (top-right, small)	document (top-center)	26052 ms
+scene-33	screen (bottom-left, medium)	card_like_object (top-center); screen (top-center)	40314 ms
+scene-34	address_like_text (bottom-left, large)	card_like_object (top-left); document (top-left); document (middle-left); document (bottom-left)	57321 ms
+scene-35	face (top-right, small); document (top-center, small)	card_like_object (top-left); document (top-center); face (top-right)	47898 ms
+scene-36	card_like_object (middle-right, medium)	card_like_object (bottom-right); card_like_object (bottom-left); screen (middle-left); screen (middle-right); card_like_object (top-right)	71308 ms
+scene-37	document (top-right, large)	document (top-center)	33948 ms
+scene-38	screen (middle-left, small)	screen (top-center); other_sensitive (bottom-center)	45524 ms
+scene-39	address_like_text (top-right, medium)	card_like_object (top-left); document (top-left); address_like_text (bottom-center); address_like_text (bottom-right); screen (middle-left)	80666 ms
+scene-40	face (bottom-left, large); document (center, small)	face (top-left); document (center); document (center); screen (center)	63590 ms

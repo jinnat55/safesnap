@@ -33,7 +33,8 @@ Firebase AI Logic hybrid inference, with the SDK called directly in the code pat
 ### Accomplishments
 - A hybrid design where the privacy decision belongs to the user at every step.
 - The cloud path verified end to end on the live site, with App Check.
-- The evaluation reports what the model gets wrong as well as what it gets right: [FILL IN THE MEASURED NUMBERS FROM results.json].
+- Gemini Nano ran a real on-device scan end to end on a laptop (badge: "Checked on this device", the photo did not leave the computer).
+- The evaluation reports what each engine gets wrong as well as right. On 40 drawn scenes: cloud found 36 of 36 real items (97% in the right grid cell) but flagged 4 of 10 clean photos; Gemini Nano found 30 of 36 (33% in the right cell), flagged all 10 clean photos, and took about 45 s per photo on a laptop without a strong graphics card. Nano is a private first pass, not a verdict.
 
 ### What we learned
 Hybrid AI is not only about speed or cost. Where the model runs is a privacy decision, so the interface must show it and the user must control it.
@@ -42,8 +43,10 @@ Hybrid AI is not only about speed or cost. Where the model runs is a privacy dec
 Real-photo evaluation with fake private data, more languages as Gemini Nano adds them, and phone support when on-device models allow it.
 
 ### Honest limits
-- The on-device path needs a Chrome-supported computer. We tested its behaviour (missing model, stalled scan, cancel, no silent cloud fallback), but we did not complete a successful Gemini Nano run on the hardware available to us while building, so we report no on-device accuracy numbers. [REPLACE THIS LINE if a Nano run succeeds.]
-- A small model can miss items, especially small ones, and cloud models can flag things that are not there. Results are an aid, not a guarantee.
+- Gemini Nano runs only on computers Chrome rates as capable. We ran it successfully on one laptop (16 GB RAM, 8 cores) and could not on another that Chrome rates "Very Low", where SafeSnap says so and never falls back to the cloud silently.
+- Nano is coarse: it over-flags clean photos and places items in the right grid cell only about a third of the time on our test scenes. The cloud model is better but needs consent.
+- Our first Nano evaluation run was mislabelled "cloud" by the app because of a bug (the SDK reports lowercase `on_device`). It was fixed and tested, and the run is identified as on-device by its timing (about 45 s per image versus 2 s in the cloud). Raw run files are in `docs/eval-runs/`.
+- The 40 test scenes are drawn, not real photos, so they are easier than real use.
 
 ### Built during the submission period
 SafeSnap was created from scratch on 26 to 29 November 2026. No code from earlier projects was reused.

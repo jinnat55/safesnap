@@ -29,4 +29,4 @@ The home page also has a **Valley / Sea** background switch. It is decorative an
 SafeSnap was created from scratch on 26 to 29 November 2026. No code from earlier projects was reused. It was built with the help of an AI coding assistant (Claude), which the rules allow; the author directed the design and decisions.
 
 ## Honest limits
-A small model can miss items, especially small ones. SafeSnap never reads text aloud, never says a photo is "safe", and shows measured results on the home page instead of claims.
+A small model can miss items, especially small ones. SafeSnap never reads text aloud, never says a photo is "safe", and shows measured results on the home page instead of claims. See the README table: Gemini Nano is a coarse private first pass (83% of items found, over-flags clean photos), the cloud model is more precise (100%, 97% in the right cell) but needs consent.

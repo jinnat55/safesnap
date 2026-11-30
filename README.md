@@ -49,11 +49,20 @@ Screen-reader-first: a live region announces every state change, so no animation
 
 ## Evaluation
 
-`/eval.html` runs 40 synthetic scenes (fake data, known ground truth) and reports detection, misses, location accuracy, false alarms and timing. Drawn scenes are easier than real photos, so we state that wherever the numbers appear. Metrics code: [`src/eval/metrics.ts`](src/eval/metrics.ts), tests in [`tests/`](tests).
+`/eval.html` runs 40 synthetic scenes (fake data, known ground truth). Results from 1 December 2026 (raw output in [`docs/eval-runs/`](docs/eval-runs)):
+
+| | Real items found | Right grid cell | Clean photos wrongly flagged | Median time |
+| --- | --- | --- | --- | --- |
+| On device, Gemini Nano in Chrome | 83% (30 of 36) | 33% | 10 of 10 | 45 s |
+| In the cloud, Gemini | 100% (36 of 36) | 97% | 4 of 10 | 2.2 s |
+
+Reading it honestly: Nano is a private first pass. It over-flags and is slow on a laptop without a strong graphics card. The cloud model is more precise but needs consent. That is why SafeSnap never says a photo is "safe" and leaves the decision to the user. Drawn scenes are easier than real photos, so these numbers are a floor, not a promise.
+
+Note on the Nano run: the app labelled it "cloud" because of a bug (the SDK reports `on_device` in lowercase). We fixed it afterwards (commit `25de1df`, with a test) and confirmed a real scan now shows "Checked on this device". We know the run used Nano because each photo took about 45 s against 2 s in the cloud, and no cloud quota errors occurred. Metrics code: [`src/eval/metrics.ts`](src/eval/metrics.ts), tests in [`tests/`](tests).
 
 ## Limits
 
-- **On-device path:** it runs only where Chrome allows Gemini Nano (desktop; about 22 GB free disk; a GPU with more than 4 GB VRAM or 16 GB RAM and 4 CPU cores). `/device-check.html` tells you whether your computer qualifies. We tested the on-device code path for its behaviour (missing model, stalled scan, cancel) but did not complete a successful Nano run on the hardware available to us during the build, so the on-device numbers are not reported. Where Nano is unavailable the app says so and never silently uses the cloud.
+- **On-device path:** it runs only where Chrome allows Gemini Nano (desktop; about 22 GB free disk; a GPU with more than 4 GB VRAM or 16 GB RAM and 4 CPU cores). `/device-check.html` tells you whether your computer qualifies. We ran Nano successfully on one laptop (16 GB RAM, 8 cores, Chrome 158) and could not on another that Chrome rates "Very Low". Where Nano is unavailable the app says so and never silently uses the cloud.
 - Desktop Chrome only. Phone support is not part of this version.
 - Chrome may downscale images for the on-device model, so small items and text can be missed.
 - The on-device model's English-only support means the interface is English.

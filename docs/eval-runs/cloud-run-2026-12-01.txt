@@ -1,0 +1,53 @@
+Evaluation runner
+Runs the 40 synthetic, fake-data scenes through SafeSnap and measures what it finds and misses. Drawn scenes are a weak proxy for real photos, so report them as such.
+
+Run on this device (Gemini Nano)
+Run in the cloud (sends 40 synthetic images)
+Download results.json
+Done. Engine: IN_CLOUD.
+
+Detected (right kind of item): 100% (36 of 36). Missed: 0.
+Exact grid cell: 97%. Within one cell: 100%.
+Small 100%, medium 100%, large 100%.
+False findings: 24. Clean images flagged: 40%. Median time: 2180 ms. Failed runs: 0.
+Scene	Truth	SafeSnap said	Time
+scene-01	nothing private	card_like_object (top-center); screen (top-right)	4188 ms
+scene-02	nothing private	nothing found	2425 ms
+scene-03	nothing private	nothing found	1879 ms
+scene-04	nothing private	nothing found	1896 ms
+scene-05	nothing private	screen (center); screen (bottom-right)	1806 ms
+scene-06	nothing private	nothing found	2195 ms
+scene-07	nothing private	nothing found	1634 ms
+scene-08	nothing private	nothing found	2536 ms
+scene-09	nothing private	screen (center)	2723 ms
+scene-10	nothing private	card_like_object (middle-left); screen (bottom-right)	1849 ms
+scene-11	card_like_object (center, small)	card_like_object (center)	2404 ms
+scene-12	document (bottom-left, medium)	document (bottom-left)	1871 ms
+scene-13	screen (middle-left, large)	screen (middle-left)	1762 ms
+scene-14	address_like_text (bottom-right, small)	card_like_object (bottom-right); address_like_text (bottom-right)	2282 ms
+scene-15	face (top-center, medium); document (bottom-left, medium)	face (top-center); card_like_object (top-center); document (bottom-left)	1979 ms
+scene-16	card_like_object (top-right, large)	card_like_object (top-right)	2534 ms
+scene-17	document (bottom-right, small)	document (bottom-right)	1863 ms
+scene-18	screen (bottom-left, medium)	screen (top-left); screen (top-center); screen (bottom-left)	1936 ms
+scene-19	address_like_text (top-right, large)	document (top-right); address_like_text (top-right)	2397 ms
+scene-20	face (middle-left, small); document (top-right, medium)	face (bottom-left); card_like_object (bottom-left); document (top-right)	2024 ms
+scene-21	card_like_object (middle-right, medium)	card_like_object (middle-right)	2397 ms
+scene-22	document (middle-right, large)	document (middle-right)	2511 ms
+scene-23	screen (center, small)	screen (center)	2173 ms
+scene-24	address_like_text (bottom-left, medium)	address_like_text (bottom-left); document (bottom-left); screen (bottom-center)	2076 ms
+scene-25	face (bottom-left, large); document (bottom-right, medium)	face (bottom-left); document (bottom-right)	1879 ms
+scene-26	card_like_object (middle-left, small)	card_like_object (middle-left)	2515 ms
+scene-27	document (bottom-center, medium)	document (bottom-center)	2264 ms
+scene-28	screen (top-left, large)	screen (top-left)	2447 ms
+scene-29	address_like_text (middle-left, small)	card_like_object (middle-left); address_like_text (middle-left)	1911 ms
+scene-30	face (bottom-left, medium); document (middle-left, medium)	document (middle-left); face (bottom-left); screen (middle-right)	2186 ms
+scene-31	card_like_object (middle-left, large)	card_like_object (middle-left)	1994 ms
+scene-32	document (top-right, small)	document (top-right)	3178 ms
+scene-33	screen (bottom-left, medium)	card_like_object (center); screen (bottom-left)	1784 ms
+scene-34	address_like_text (bottom-left, large)	address_like_text (bottom-left)	1914 ms
+scene-35	face (top-right, small); document (top-center, small)	card_like_object (top-left); document (top-center); face (top-right)	2467 ms
+scene-36	card_like_object (middle-right, medium)	screen (top-left); screen (center); card_like_object (middle-right)	2152 ms
+scene-37	document (top-right, large)	document (top-right)	1735 ms
+scene-38	screen (middle-left, small)	screen (middle-left); screen (top-right); card_like_object (bottom-center)	3248 ms
+scene-39	address_like_text (top-right, medium)	address_like_text (top-right); document (top-right); screen (middle-left)	2414 ms
+scene-40	face (bottom-left, large); document (center, small)	face (bottom-left); document (center); screen (bottom-right); card_like_object (top-center)	2438 ms
